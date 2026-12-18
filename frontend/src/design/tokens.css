@@ -1,0 +1,69 @@
+:root {
+  /* Core Brand & Surfaces */
+  --rs-ink: #0B1020;
+  --rs-ink-soft: #111831;
+  --rs-night-mid: #141C3B;
+  --rs-night-indigo: #1D2554;
+  --rs-cream: #F5F1E8;
+  --rs-cream-soft: #FAF7F0;
+  --rs-cream-border: rgba(11, 16, 32, 0.12);
+  --rs-cream-border-strong: rgba(11, 16, 32, 0.22);
+  --rs-white: #FFFFFF;
+
+  /* Glass & Dark Surfaces */
+  --rs-glass-bg: rgba(18, 25, 52, 0.72);
+  --rs-glass-bg-strong: rgba(14, 20, 42, 0.88);
+  --rs-glass-border: rgba(255, 255, 255, 0.14);
+  --rs-glass-border-strong: rgba(255, 255, 255, 0.24);
+  --rs-dark-pill: rgba(255, 255, 255, 0.08);
+  --rs-dark-pill-hover: rgba(255, 255, 255, 0.15);
+
+  /* Text Hierarchy (all >= 4.5:1 against respective surfaces) */
+  --rs-text-on-dark: #F8FAFC;
+  --rs-text-on-dark-muted: #CBD5E1;
+  --rs-text-on-cream: #0B1020;
+  --rs-text-on-cream-muted: #3A4259;
+
+  /* Semantic Accents */
+  --rs-saffron: #F97316;
+  --rs-saffron-hover: #EA580C;
+  --rs-saffron-soft: rgba(249, 115, 22, 0.14);
+  --rs-saffron-ink: #9A3412;
+
+  --rs-success: #16A34A;
+  --rs-success-ink: #15803D;
+  --rs-success-soft: rgba(22, 163, 74, 0.12);
+  --rs-success-on-dark: #4ADE80;
+
+  --rs-danger: #E5484D;
+  --rs-danger-ink: #B91C1C;
+  --rs-danger-soft: rgba(229, 72, 77, 0.12);
+  --rs-danger-on-dark: #FCA5A5;
+
+  --rs-amber: #F59E0B;
+  --rs-amber-ink: #92400E;
+  --rs-amber-soft: rgba(245, 158, 11, 0.15);
+
+  /* Typography */
+  --rs-font-serif: "Fraunces", "Noto Sans Devanagari", "Noto Sans Oriya", Georgia, serif;
+  --rs-font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, -apple-system, sans-serif;
+
+  /* Radii & Spacing */
+  --rs-radius-sm: 0.75rem;
+  --rs-radius-md: 1.25rem;
+  --rs-radius-lg: 1.75rem;
+  --rs-radius-pill: 9999px;
+  --rs-nav-height: 76px;
+
+  /* Shadows */
+  --rs-shadow-glass: 0 24px 60px -16px rgba(5, 8, 20, 0.65);
+  --rs-shadow-card: 0 18px 40px -18px rgba(11, 16, 32, 0.14);
+  --rs-shadow-pill: 0 12px 32px -10px rgba(5, 8, 20, 0.45);
+
+  /* Motion Tokens (150ms - 600ms, transform & opacity only) */
+  --rs-dur-fast: 160ms;
+  --rs-dur-base: 260ms;
+  --rs-dur-medium: 420ms;
+  --rs-dur-slow: 560ms;
+  --rs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
