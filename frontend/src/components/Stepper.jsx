@@ -13,7 +13,7 @@ export default function Stepper({ currentStep = 1, onStepClick }) {
 
   return (
     <nav aria-label="Progress" className="w-full">
-      <ol className="grid grid-cols-4 gap-2 sm:gap-3">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {steps.map((step) => {
           const isCompleted = step.id < currentStep;
           const isCurrent = step.id === currentStep;

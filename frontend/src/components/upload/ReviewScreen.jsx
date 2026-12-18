@@ -160,7 +160,7 @@ export default function ReviewScreen({
           <button
             type="button"
             onClick={onRunAgent}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-7 py-3.5 text-base font-bold text-[var(--rs-white)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-7 py-3.5 text-base font-bold text-[var(--rs-on-saffron)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
           >
             <span>{t('reviewRunBtn')}</span>
             <ArrowRight className="h-5 w-5" aria-hidden="true" />

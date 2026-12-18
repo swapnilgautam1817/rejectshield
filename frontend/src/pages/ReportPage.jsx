@@ -45,16 +45,16 @@ export default function ReportPage() {
 
   if (!report) {
     return (
-      <main className="rs-cream-section min-h-[75vh] py-12">
+      <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[75vh] py-12 focus:outline-none">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-8 text-center text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)]">
-            <h1 className="font-serif-display text-3xl font-semibold">Report not found</h1>
+            <h1 className="font-serif-display text-3xl font-semibold">{t('reportNotFoundTitle')}</h1>
             <p className="mt-2 text-base text-[var(--rs-text-on-cream-muted)]">
-              We could not find that check. Start a new document check from Home.
+              {t('reportNotFoundDesc')}
             </p>
             <Link
               to="/"
-              className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-white)]"
+              className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-on-saffron)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>{t('backHome')}</span>
@@ -139,7 +139,7 @@ export default function ReportPage() {
   };
 
   return (
-    <main className="rs-cream-section min-h-[82vh] py-6 sm:py-10">
+    <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[82vh] py-6 focus:outline-none sm:py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         {/* Top Bar */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -185,10 +185,10 @@ export default function ReportPage() {
               </h1>
               <p className="mt-2 text-base leading-relaxed text-[var(--rs-text-on-cream-muted)]">
                 {counts.problem > 0
-                  ? `${counts.problem} problem(s) found. Fix these before submitting so your form is not delayed.`
+                  ? t('reportSummaryProblems').replace('{count}', String(counts.problem))
                   : counts.confirm > 0
-                  ? 'No hard mismatches found, but confirm the highlighted items before submitting.'
-                  : 'All checked fields look consistent and ready.'}
+                  ? t('reportSummaryConfirm')
+                  : t('reportSummaryClear')}
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
@@ -325,9 +325,9 @@ export default function ReportPage() {
                         <span
                           className={`rounded-[var(--rs-radius-pill)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
                             isOk
-                              ? 'bg-[var(--rs-success)] text-[var(--rs-white)]'
+                              ? 'bg-[var(--rs-success-btn)] text-[var(--rs-white)]'
                               : isProblem
-                              ? 'bg-[var(--rs-danger)] text-[var(--rs-white)]'
+                              ? 'bg-[var(--rs-danger-btn)] text-[var(--rs-white)]'
                               : 'bg-[var(--rs-amber)] text-[var(--rs-ink)]'
                           }`}
                         >
@@ -374,7 +374,7 @@ export default function ReportPage() {
         >
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--rs-amber-ink)]">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Human-in-the-loop safety</span>
+            <span>{t('reportSafetyEyebrow')}</span>
           </div>
           <h2
             id="approvals-heading"
@@ -400,7 +400,7 @@ export default function ReportPage() {
                   {report.draftLetterTitle || 'Draft a correction request letter'}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--rs-text-on-cream-muted)]">
-                  Creates a polite letter you can copy and send to HR, your college, or your bank.
+                  {t('reportDraftDesc')}
                 </p>
               </div>
 
@@ -409,7 +409,7 @@ export default function ReportPage() {
                   <button
                     type="button"
                     onClick={handleApproveLetter}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
                     <span>{t('reportApproveBtn')}</span>
@@ -464,10 +464,10 @@ export default function ReportPage() {
                   </span>
                 </div>
                 <h3 className="mt-2 text-lg font-bold text-[var(--rs-ink)]">
-                  Save this report to History
+                  {t('reportSaveTitle')}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--rs-text-on-cream-muted)]">
-                  Saves your summary and masked fields (never raw photos or full Aadhaar) so you can revisit it later.
+                  {t('reportSaveDesc')}
                 </p>
               </div>
 
@@ -476,7 +476,7 @@ export default function ReportPage() {
                   <button
                     type="button"
                     onClick={handleApproveSave}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
                     <span>{t('reportApproveBtn')}</span>

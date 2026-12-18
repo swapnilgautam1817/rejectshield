@@ -132,7 +132,7 @@ export default function CoachTour() {
                 <button
                   type="button"
                   onClick={dismissTour}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
                 >
                   <span>{t('tourDone')}</span>
                 </button>

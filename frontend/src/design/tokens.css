@@ -24,18 +24,21 @@
   --rs-text-on-cream: #0B1020;
   --rs-text-on-cream-muted: #3A4259;
 
-  /* Semantic Accents */
+  /* Semantic Accents (WCAG >= 4.5:1 text pairs) */
   --rs-saffron: #F97316;
-  --rs-saffron-hover: #EA580C;
+  --rs-saffron-hover: #FB923C;
   --rs-saffron-soft: rgba(249, 115, 22, 0.14);
   --rs-saffron-ink: #9A3412;
+  --rs-on-saffron: #0B1020;
 
   --rs-success: #16A34A;
+  --rs-success-btn: #15803D;
   --rs-success-ink: #15803D;
   --rs-success-soft: rgba(22, 163, 74, 0.12);
   --rs-success-on-dark: #4ADE80;
 
   --rs-danger: #E5484D;
+  --rs-danger-btn: #C81E2B;
   --rs-danger-ink: #B91C1C;
   --rs-danger-soft: rgba(229, 72, 77, 0.12);
   --rs-danger-on-dark: #FCA5A5;

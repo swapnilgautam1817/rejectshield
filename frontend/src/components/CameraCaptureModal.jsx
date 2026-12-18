@@ -118,7 +118,7 @@ export default function CameraCaptureModal({ isOpen, docTitle, onCapture, onClos
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 font-bold text-[var(--rs-white)] cursor-pointer"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 font-bold text-[var(--rs-on-saffron)] cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Back to upload</span>
@@ -147,7 +147,7 @@ export default function CameraCaptureModal({ isOpen, docTitle, onCapture, onClos
             <button
               type="button"
               onClick={handleSnap}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
             >
               <Camera className="h-4 w-4" aria-hidden="true" />
               <span>Take photo</span>

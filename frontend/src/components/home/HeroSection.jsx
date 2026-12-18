@@ -96,7 +96,7 @@ export default function HeroSection() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <MagneticButton
                 onClick={handleCheckMyDocs}
-                className="bg-[var(--rs-saffron)] px-5 py-3 text-base font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)]"
+                className="bg-[var(--rs-saffron)] px-5 py-3 text-base font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
               >
                 <span>{t('heroPrimaryBtn')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -132,7 +132,7 @@ export default function HeroSection() {
                   <button
                     type="button"
                     onClick={() => setExampleFixed(true)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-4 py-1.5 text-sm font-bold text-[var(--rs-white)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-4 py-1.5 text-sm font-bold text-[var(--rs-on-saffron)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
                   >
                     <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t('heroExampleFixBtn')}</span>
@@ -317,7 +317,7 @@ export default function HeroSection() {
 
             <MagneticButton
               onClick={handleCheckMyDocs}
-              className="mt-4 w-full bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)]"
+              className="mt-4 w-full bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
             >
               <span>{t('heroContinueBtn')}</span>
               <ArrowRight className="h-5 w-5" aria-hidden="true" />

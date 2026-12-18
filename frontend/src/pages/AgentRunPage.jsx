@@ -141,7 +141,7 @@ export default function AgentRunPage() {
   };
 
   return (
-    <main className="rs-cream-section min-h-[82vh] py-6 sm:py-10">
+    <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[82vh] py-6 focus:outline-none sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Top Bar with Back Link & Visible Stop Button */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -162,7 +162,7 @@ export default function AgentRunPage() {
               <button
                 type="button"
                 onClick={handleStop}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-danger)] px-5 py-2 text-sm font-bold text-[var(--rs-white)] shadow-[var(--rs-shadow-card)] hover:opacity-95 cursor-pointer"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-danger-btn)] px-5 py-2 text-sm font-bold text-[var(--rs-white)] shadow-[var(--rs-shadow-card)] hover:opacity-95 cursor-pointer"
               >
                 <OctagonX className="h-4 w-4" aria-hidden="true" />
                 <span>{t('agentStopBtn')}</span>
@@ -184,7 +184,7 @@ export default function AgentRunPage() {
               <button
                 type="button"
                 onClick={handleResume}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2 text-sm font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 <span>{t('agentResumeBtn')}</span>
@@ -323,7 +323,7 @@ export default function AgentRunPage() {
                                       : status === 'failed' || status === 'stopped'
                                       ? 'bg-[var(--rs-white)] text-[var(--rs-danger-ink)]'
                                       : status === 'running'
-                                      ? 'bg-[var(--rs-saffron)] text-[var(--rs-white)]'
+                                      ? 'bg-[var(--rs-saffron)] text-[var(--rs-on-saffron)]'
                                       : 'bg-[var(--rs-cream)] text-[var(--rs-text-on-cream-muted)]'
                                   }`}
                                 >
@@ -364,7 +364,7 @@ export default function AgentRunPage() {
                   <button
                     type="button"
                     onClick={handleOpenReport}
-                    className="inline-flex min-h-[50px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-7 py-3 text-base font-bold text-[var(--rs-white)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-7 py-3 text-base font-bold text-[var(--rs-on-saffron)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
                   >
                     <span>{t('agentViewReportBtn')}</span>
                     <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -432,12 +432,12 @@ export default function AgentRunPage() {
                           <span
                             className={`inline-flex items-center gap-1 rounded-[var(--rs-radius-pill)] px-2 py-0.5 text-[11px] font-bold ${
                               effectiveHighlight === 'ok'
-                                ? 'bg-[var(--rs-success)] text-[var(--rs-white)]'
+                                ? 'bg-[var(--rs-success-btn)] text-[var(--rs-white)]'
                                 : effectiveHighlight === 'problem' || effectiveHighlight === 'stopped'
-                                ? 'bg-[var(--rs-danger)] text-[var(--rs-white)]'
+                                ? 'bg-[var(--rs-danger-btn)] text-[var(--rs-white)]'
                                 : effectiveHighlight === 'confirm'
                                 ? 'bg-[var(--rs-amber)] text-[var(--rs-ink)]'
-                                : 'bg-[var(--rs-saffron)] text-[var(--rs-white)]'
+                                : 'bg-[var(--rs-saffron)] text-[var(--rs-on-saffron)]'
                             }`}
                           >
                             {effectiveHighlight === 'ok' ? (
@@ -483,7 +483,7 @@ export default function AgentRunPage() {
                   <button
                     type="button"
                     onClick={handleStop}
-                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-danger)] px-5 py-2.5 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
+                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-danger-btn)] px-5 py-2.5 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
                   >
                     <OctagonX className="h-4 w-4" aria-hidden="true" />
                     <span>{t('agentStopBtn')}</span>
@@ -493,7 +493,7 @@ export default function AgentRunPage() {
                     <button
                       type="button"
                       onClick={handleResume}
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2.5 text-sm font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-2.5 text-sm font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
                     >
                       <Play className="h-4 w-4" aria-hidden="true" />
                       <span>{t('agentResumeBtn')}</span>
@@ -510,7 +510,7 @@ export default function AgentRunPage() {
                   <button
                     type="button"
                     onClick={handleOpenReport}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-3 text-sm font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-3 text-sm font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
                   >
                     <span>{t('agentViewReportBtn')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

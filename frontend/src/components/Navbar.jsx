@@ -157,7 +157,7 @@ export default function Navbar() {
             {/* Try Demo */}
             <MagneticButton
               onClick={handleTryDemo}
-              className="bg-[var(--rs-saffron)] px-4 py-2 text-sm text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)]"
+              className="bg-[var(--rs-saffron)] px-4 py-2 text-sm text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('navTryDemo')}</span>
@@ -289,7 +289,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleTryDemo}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-3.5 py-2 text-xs font-semibold text-[var(--rs-white)] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-3.5 py-2 text-xs font-semibold text-[var(--rs-on-saffron)] cursor-pointer"
             >
               <span>{t('navTryDemo')}</span>
             </button>
@@ -456,7 +456,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleTryDemo}
-                  className="mt-1 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-white)] cursor-pointer"
+                  className="mt-1 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-on-saffron)] cursor-pointer"
                 >
                   <Play className="h-4 w-4" aria-hidden="true" />
                   <span>{t('navTryDemo')}</span>

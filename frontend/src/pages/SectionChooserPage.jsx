@@ -66,7 +66,7 @@ function ChooserCard({ section, idx, onSelect }) {
         <button
           type="button"
           onClick={() => onSelect(section.slug)}
-          className="mt-6 inline-flex min-h-[48px] w-full items-center justify-between rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-3 text-base font-bold text-[var(--rs-white)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
+          className="mt-6 inline-flex min-h-[48px] w-full items-center justify-between rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-5 py-3 text-base font-bold text-[var(--rs-on-saffron)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer"
         >
           <span>{t('chooserCta')}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function SectionChooserPage() {
   const navigate = useNavigate();
 
   return (
-    <main className="rs-cream-section min-h-[80vh] py-8 sm:py-12">
+    <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[80vh] py-8 focus:outline-none sm:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6 flex items-center justify-between gap-3">
           <Link

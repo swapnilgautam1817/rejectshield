@@ -5,12 +5,12 @@ import Lenis from 'lenis';
 import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import AuthModal from './components/AuthModal';
-import HelpSheet from './components/HelpSheet';
-import CoachTour from './components/CoachTour';
 import SkeletonLoader from './components/SkeletonLoader';
 import HomePage from './pages/HomePage';
 
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const HelpSheet = lazy(() => import('./components/HelpSheet'));
+const CoachTour = lazy(() => import('./components/CoachTour'));
 const SectionChooserPage = lazy(() => import('./pages/SectionChooserPage'));
 const UploadPage = lazy(() => import('./pages/UploadPage'));
 const AgentRunPage = lazy(() => import('./pages/AgentRunPage'));
@@ -73,14 +73,22 @@ function AppShell() {
   return (
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
       <div className="flex min-h-screen flex-col bg-[var(--rs-ink)] text-[var(--rs-text-on-dark)]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--rs-radius-pill)] focus:bg-[var(--rs-saffron)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--rs-on-saffron)]"
+        >
+          Skip to main content
+        </a>
         <Navbar />
         <div className="flex-1">
           <AppRoutes />
         </div>
         <Footer />
-        <AuthModal />
-        <HelpSheet />
-        <CoachTour />
+        <Suspense fallback={null}>
+          <AuthModal />
+          <HelpSheet />
+          <CoachTour />
+        </Suspense>
       </div>
     </MotionConfig>
   );

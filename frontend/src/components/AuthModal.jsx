@@ -118,7 +118,7 @@ export default function AuthModal() {
               type="button"
               disabled={isBusy}
               onClick={() => setAuthModalOpen(false)}
-              className="mt-5 w-full bg-[var(--rs-saffron)] px-5 py-3.5 text-base font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)]"
+              className="mt-5 w-full bg-[var(--rs-saffron)] px-5 py-3.5 text-base font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
             >
               <UserCheck className="h-5 w-5" aria-hidden="true" />
               <span>{t('authContinueGuest')}</span>
@@ -177,6 +177,7 @@ export default function AuthModal() {
                     type="email"
                     autoComplete="email"
                     inputMode="email"
+                    aria-invalid={Boolean(error && !email.includes('@'))}
                     disabled={isBusy}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -202,6 +203,7 @@ export default function AuthModal() {
                     id="auth-password"
                     type="password"
                     autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    aria-invalid={Boolean(error && password.length < 6)}
                     disabled={isBusy}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

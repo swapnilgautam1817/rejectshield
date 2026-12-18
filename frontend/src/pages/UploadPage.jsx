@@ -34,7 +34,7 @@ export default function UploadPage() {
 
   if (!section) {
     return (
-      <main className="rs-cream-section min-h-[75vh] py-12">
+      <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[75vh] py-12 focus:outline-none">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div className="rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-8 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)]">
             <h1 className="font-serif-display text-3xl font-semibold">Check type not found</h1>
@@ -43,7 +43,7 @@ export default function UploadPage() {
             </p>
             <Link
               to="/choose"
-              className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-white)]"
+              className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-on-saffron)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>{t('stepChoose')}</span>
@@ -223,7 +223,7 @@ export default function UploadPage() {
     .replace('{total}', String(totalDocs));
 
   return (
-    <main className="rs-cream-section min-h-[82vh] py-6 sm:py-10">
+    <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[82vh] py-6 focus:outline-none sm:py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         {/* Top Row: Back + Service Badge */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -460,7 +460,7 @@ export default function UploadPage() {
                       type="button"
                       disabled={isScanning}
                       onClick={goToNextOrReview}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-white)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer disabled:opacity-50"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-sm font-bold text-[var(--rs-on-saffron)] transition-colors hover:bg-[var(--rs-saffron-hover)] cursor-pointer disabled:opacity-50"
                     >
                       <span>
                         {currentIndex < totalDocs - 1 ? t('nextDocBtn') : t('goToReviewBtn')}
@@ -549,7 +549,7 @@ export default function UploadPage() {
                             <span
                               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--rs-radius-pill)] text-xs font-bold ${
                                 isCurrent
-                                  ? 'bg-[var(--rs-saffron)] text-[var(--rs-white)]'
+                                  ? 'bg-[var(--rs-saffron)] text-[var(--rs-on-saffron)]'
                                   : 'bg-[var(--rs-white)] text-[var(--rs-text-on-cream-muted)]'
                               }`}
                             >

@@ -7,7 +7,7 @@ export default function HistoryPage() {
   const navigate = useNavigate();
 
   return (
-    <main className="rs-cream-section min-h-[78vh] py-10 sm:py-14">
+    <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[78vh] py-10 focus:outline-none sm:py-14">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-6 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)] sm:p-8">
           <div className="flex items-center gap-3">
@@ -29,7 +29,7 @@ export default function HistoryPage() {
               </p>
               <Link
                 to="/choose"
-                className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-white)] hover:bg-[var(--rs-saffron-hover)]"
+                className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-[var(--rs-radius-pill)] bg-[var(--rs-saffron)] px-6 py-3 text-base font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
               >
                 <span>{t('heroPrimaryBtn')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

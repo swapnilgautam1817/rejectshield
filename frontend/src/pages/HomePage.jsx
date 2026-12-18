@@ -22,7 +22,7 @@ export default function HomePage() {
   }, [hash]);
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1} className="focus:outline-none">
       <HeroSection />
       <Suspense fallback={<SkeletonLoader />}>
         <HowItWorksSection />
