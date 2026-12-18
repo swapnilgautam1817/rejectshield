@@ -1,0 +1,121 @@
+{
+  "section": "pf",
+  "title": "PF Claim Check",
+  "rules": [
+    {
+      "id": "pf_uan_active",
+      "description": "UAN is active.",
+      "severity": "high",
+      "checkType": "status_check",
+      "fixSteps": [
+        "Open the EPFO Unified Member Portal and activate your UAN using your UAN number, Aadhaar, and mobile OTP if it is inactive."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_aadhaar_seeded",
+      "description": "Aadhaar is seeded and verified with the UAN.",
+      "severity": "high",
+      "checkType": "kyc_seeded_check",
+      "fixSteps": [
+        "Check Manage -> KYC in the EPFO member portal to confirm Aadhaar shows as Verified.",
+        "If Aadhaar is not linked, add it under KYC or ask your employer if a correction is needed."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_pan_seeded",
+      "description": "PAN is seeded.",
+      "severity": "medium",
+      "checkType": "kyc_seeded_check",
+      "fixSteps": [
+        "Seed your PAN under Manage -> KYC in the EPFO member portal so higher TDS is not deducted on withdrawal."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_bank_seeded_and_name",
+      "description": "Bank account is seeded and verified, and its holder name matches the UAN name.",
+      "severity": "high",
+      "checkType": "field_comparison_and_kyc",
+      "fixSteps": [
+        "Check Manage -> KYC in the EPFO member portal for your bank account.",
+        "Seed your bank account in your own name matching your UAN profile (bank seeding no longer needs employer approval)."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_bank_ifsc_current",
+      "description": "Bank IFSC is current.",
+      "severity": "high",
+      "checkType": "ifsc_currency_check",
+      "fixSteps": [
+        "Verify whether your bank branch merged and received a new IFSC.",
+        "Update your bank KYC on the EPFO member portal with the current IFSC."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_name_dob_match",
+      "description": "Name and date of birth match between Aadhaar and the UAN profile.",
+      "severity": "high",
+      "checkType": "compare_fields",
+      "fixSteps": [
+        "Compare your exact name spelling and date of birth on Aadhaar against your UAN profile.",
+        "Submit a correction request / Joint Declaration if they do not match."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_date_of_exit_and_single_employer",
+      "description": "Date of exit is updated and no new employer contributes to the same UAN.",
+      "severity": "high",
+      "checkType": "exit_and_contribution_check",
+      "fixSteps": [
+        "Check Service History in EPFO to verify your Date of Exit is updated.",
+        "If missing, update Date of Exit online after the waiting period or ask your previous employer.",
+        "Confirm no new employer is currently contributing to the same UAN before filing full withdrawal."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_aadhaar_otp_mobile",
+      "description": "Aadhaar-linked mobile is available for OTP.",
+      "severity": "medium",
+      "checkType": "user_confirmation",
+      "fixSteps": [
+        "Make sure the mobile number linked to your Aadhaar is active so you can receive the OTP to submit the claim."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "pf_employer_only_if_needed",
+      "description": "Employer is needed only if Aadhaar is not linked or a correction needs a joint declaration.",
+      "severity": "low",
+      "checkType": "conditional_requirement",
+      "fixSteps": [
+        "If Aadhaar is linked and your name/DOB match, you can proceed online without employer action.",
+        "Contact your employer only if Aadhaar is unlinked or a Joint Declaration correction is needed."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    }
+  ]
+}

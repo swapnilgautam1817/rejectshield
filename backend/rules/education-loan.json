@@ -1,0 +1,104 @@
+{
+  "section": "education-loan",
+  "title": "Education Loan Check",
+  "rules": [
+    {
+      "id": "el_student_coapplicant_kyc",
+      "description": "Aadhaar and PAN of student and co-applicant.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Keep clear copies of Aadhaar and PAN for both the student and the co-applicant (parent/guardian)."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_marksheets_10_12",
+      "description": "Class 10 and 12 marksheets.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Attach clear copies of both Class 10 and Class 12 marksheets."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_admission_letter",
+      "description": "Admission letter.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Include the official admission letter from your institution."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_fee_structure",
+      "description": "Fee structure.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Attach the official year-wise fee structure issued by your college or university."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_entrance_exam",
+      "description": "Entrance exam score if relevant.",
+      "severity": "low",
+      "checkType": "conditional_requirement",
+      "fixSteps": [
+        "Include your entrance exam scorecard (JEE, NEET, CAT, etc.) if your admission is entrance-based."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_coapplicant_income_bank",
+      "description": "Co-applicant income proof and bank statements.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Collect co-applicant income proof (ITR, salary slips, or income certificate) and recent bank statements."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_name_dob_consistent",
+      "description": "Name and date of birth consistent across documents.",
+      "severity": "high",
+      "checkType": "compare_fields",
+      "fixSteps": [
+        "Check that student name and date of birth match across Aadhaar, PAN, and Class 10/12 marksheets.",
+        "If an initial or spelling differs, check with your bank whether an affidavit or board correction is needed."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "el_collateral_and_institution_limit",
+      "description": "Collateral-free limit and eligible-institution status: sources conflict (7.5 lakh vs 10 lakh).",
+      "severity": "high",
+      "checkType": "always_confirm",
+      "fixSteps": [
+        "Sources conflict on the collateral-free limit (Rs 7.5 lakh vs Rs 10 lakh) and eligible-institution status.",
+        "Confirm directly with your bank branch and check your institution on the PM-Vidyalaxmi portal before finalizing."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "section": "odisha-scholarship",
+  "title": "Odisha Scholarship Check",
+  "rules": [
+    {
+      "id": "os_aadhaar",
+      "description": "Aadhaar is required for post-matric scholarship verification.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Upload a clear photo of the front of your Aadhaar card."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_bank_passbook_dbt",
+      "description": "Bank passbook first page: account in the student's own name, Aadhaar/NPCI seeded and DBT-enabled (cannot be read from a document, so ask for the NPCI status screenshot or ask the user to confirm).",
+      "severity": "high",
+      "checkType": "user_confirmation",
+      "fixSteps": [
+        "Ensure the bank account is in the student's own name (not a joint or parent account).",
+        "Check Aadhaar/NPCI DBT seeding status at your bank or NPCI portal and upload the screenshot or confirm."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_caste_certificate",
+      "description": "Caste certificate issued by Tahasildar.",
+      "severity": "high",
+      "checkType": "issuer_check",
+      "fixSteps": [
+        "Ensure your caste certificate is issued by a Tahasildar and shows your matching name."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_income_certificate",
+      "description": "Income certificate from the latest financial year.",
+      "severity": "high",
+      "checkType": "financial_year_check",
+      "fixSteps": [
+        "Apply for a fresh income certificate from the latest financial year if your certificate is from an older year."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_residence_certificate",
+      "description": "Residence certificate.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Keep a valid Odisha residence certificate with your matching student name."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_previous_marksheet",
+      "description": "Previous marksheet.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Upload a clear copy of your previous qualifying exam marksheet."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_admission_fee_receipt",
+      "description": "Admission and fee receipt.",
+      "severity": "high",
+      "checkType": "document_presence",
+      "fixSteps": [
+        "Attach your current academic year admission proof and fee receipt."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_institution_registered",
+      "description": "Institution registered on the portal (scholarship.odisha.gov.in) - ask the user to confirm.",
+      "severity": "high",
+      "checkType": "user_confirmation",
+      "fixSteps": [
+        "Confirm with your college office or nodal officer that your institution is registered on scholarship.odisha.gov.in."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_hostel_certificate",
+      "description": "Hostel certificate only if claiming hosteller benefits.",
+      "severity": "low",
+      "checkType": "conditional_requirement",
+      "fixSteps": [
+        "Upload your hostel certificate only if you are applying as a hosteller."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_name_consistent",
+      "description": "Name consistent across Aadhaar, bank and certificates.",
+      "severity": "high",
+      "checkType": "compare_fields",
+      "fixSteps": [
+        "Check that your full name spelling is identical across Aadhaar, bank passbook, caste, income, and residence certificates."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_one_application_per_scheme",
+      "description": "One application per scheme.",
+      "severity": "medium",
+      "checkType": "user_confirmation",
+      "fixSteps": [
+        "Confirm you are submitting only one application for this scholarship scheme."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    },
+    {
+      "id": "os_file_limits",
+      "description": "File size and format limits vary by source.",
+      "severity": "low",
+      "checkType": "always_confirm",
+      "fixSteps": [
+        "Check the current file size and PDF/image format limits directly on scholarship.odisha.gov.in before uploading."
+      ],
+      "sourceUrl": "TODO: official link",
+      "lastVerified": "2026-12-18",
+      "confidence": "needs_verification"
+    }
+  ]
+}
