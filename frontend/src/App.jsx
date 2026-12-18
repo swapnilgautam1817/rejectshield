@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 import SkeletonLoader from './components/SkeletonLoader';
 import HomePage from './pages/HomePage';
 
@@ -16,6 +17,7 @@ const UploadPage = lazy(() => import('./pages/UploadPage'));
 const AgentRunPage = lazy(() => import('./pages/AgentRunPage'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function AppRoutes() {
   const location = useLocation();
@@ -39,6 +41,7 @@ function AppRoutes() {
             <Route path="/run/:section" element={<AgentRunPage />} />
             <Route path="/report/:id" element={<ReportPage />} />
             <Route path="/history" element={<HistoryPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </motion.div>
@@ -96,10 +99,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <BrowserRouter>
+          <AppShell />
+        </BrowserRouter>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

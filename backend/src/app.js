@@ -48,6 +48,10 @@ export function createApp(store, { agentModel } = {}) {
   app.use('/api/agent', createAgentRouter(store, { model: agentModel }));
   app.use('/api', createApiRouter(store));
 
+  app.use((_req, res) => {
+    res.status(404).json({ message: 'Route not found.' });
+  });
+
   app.use((err, _req, res, _next) => {
     if (err.message === 'Origin not allowed by CORS') {
       return res.status(403).json({ message: 'CORS origin denied.' });

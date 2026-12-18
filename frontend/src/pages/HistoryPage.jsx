@@ -18,21 +18,28 @@ export default function HistoryPage() {
   const navigate = useNavigate();
   const [remoteReports, setRemoteReports] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     if (!hasBackendApi() || account.mode !== 'member') {
       setRemoteReports([]);
+      setLoadError('');
       return undefined;
     }
     let cancelled = false;
     setLoading(true);
+    setLoadError('');
     fetchUserHistory()
       .then((list) => {
         if (!cancelled) {
           setRemoteReports(list.map((r) => normalizeReportData(r)).filter(Boolean));
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError('Could not load saved history from the server. Showing any local checks below.');
+        }
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -68,6 +75,15 @@ export default function HistoryPage() {
               <Loader2 className="h-5 w-5 animate-spin text-[var(--rs-saffron-ink)]" aria-hidden="true" />
             )}
           </div>
+
+          {loadError && (
+            <div
+              role="alert"
+              className="mt-4 rounded-[var(--rs-radius-sm)] border border-[var(--rs-amber)] bg-[var(--rs-amber-soft)] px-4 py-3 text-sm font-semibold text-[var(--rs-amber-ink)]"
+            >
+              {loadError}
+            </div>
+          )}
 
           {allReports.length === 0 && !loading ? (
             <div className="mt-8 rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] p-8 text-center">
