@@ -11,7 +11,14 @@ import {
 import MagneticButton from './MagneticButton';
 
 export default function AuthModal() {
-  const { authModalOpen, setAuthModalOpen, completeAuthSession, reduceMotion, t } = useApp();
+  const {
+    authModalOpen,
+    setAuthModalOpen,
+    completeAuthSession,
+    continueAsGuest,
+    reduceMotion,
+    t,
+  } = useApp();
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +27,7 @@ export default function AuthModal() {
 
   useEffect(() => {
     if (!authModalOpen) return undefined;
+    setError('');
     const handleKey = (e) => {
       if (e.key === 'Escape') setAuthModalOpen(false);
     };
@@ -117,7 +125,7 @@ export default function AuthModal() {
             <MagneticButton
               type="button"
               disabled={isBusy}
-              onClick={() => setAuthModalOpen(false)}
+              onClick={continueAsGuest}
               className="mt-5 w-full bg-[var(--rs-saffron)] px-5 py-3.5 text-base font-bold text-[var(--rs-on-saffron)] hover:bg-[var(--rs-saffron-hover)]"
             >
               <UserCheck className="h-5 w-5" aria-hidden="true" />

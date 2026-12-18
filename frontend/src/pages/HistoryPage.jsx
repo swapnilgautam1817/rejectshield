@@ -1,25 +1,75 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, History, RotateCcw, CheckCircle2, AlertCircle, AlertTriangle } from 'lucide-react';
+import {
+  ArrowRight,
+  History,
+  RotateCcw,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Loader2,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fetchUserHistory, hasBackendApi } from '../api/client';
+import { normalizeReportData } from '../utils/reportNormalizer';
 
 export default function HistoryPage() {
-  const { t, savedReports } = useApp();
+  const { t, savedReports, account } = useApp();
   const navigate = useNavigate();
+  const [remoteReports, setRemoteReports] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!hasBackendApi() || account.mode !== 'member') {
+      setRemoteReports([]);
+      return undefined;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchUserHistory()
+      .then((list) => {
+        if (!cancelled) {
+          setRemoteReports(list.map((r) => normalizeReportData(r)).filter(Boolean));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [account.mode]);
+
+  // Merge remote + local reports uniquely by id
+  const allReports = [...remoteReports];
+  for (const localRep of savedReports) {
+    const norm = normalizeReportData(localRep);
+    if (norm && !allReports.some((r) => r.id === norm.id)) {
+      allReports.push(norm);
+    }
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[78vh] py-10 focus:outline-none sm:py-14">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-6 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)] sm:p-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[var(--rs-radius-pill)] bg-[var(--rs-cream)] text-[var(--rs-ink)]">
-              <History className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h1 className="font-serif-display text-3xl font-semibold text-[var(--rs-ink)]">
-              {t('navHistory')}
-            </h1>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-[var(--rs-radius-pill)] bg-[var(--rs-cream)] text-[var(--rs-ink)]">
+                <History className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h1 className="font-serif-display text-3xl font-semibold text-[var(--rs-ink)]">
+                {t('navHistory')}
+              </h1>
+            </div>
+
+            {loading && (
+              <Loader2 className="h-5 w-5 animate-spin text-[var(--rs-saffron-ink)]" aria-hidden="true" />
+            )}
           </div>
 
-          {savedReports.length === 0 ? (
+          {allReports.length === 0 && !loading ? (
             <div className="mt-8 rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] p-8 text-center">
               <h2 className="font-serif-display text-2xl font-semibold text-[var(--rs-ink)]">
                 {t('historyEmptyTitle')}
@@ -37,7 +87,7 @@ export default function HistoryPage() {
             </div>
           ) : (
             <div className="mt-6 space-y-3">
-              {savedReports.map((rep) => {
+              {allReports.map((rep) => {
                 const problemCount = (rep.checks || []).filter((c) => c.status === 'problem').length;
                 const confirmCount = (rep.checks || []).filter((c) => c.status === 'confirm').length;
 

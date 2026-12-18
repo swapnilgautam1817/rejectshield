@@ -12,6 +12,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { getSectionById } from '../data/mockSections';
 import { maskAadhaarToLast4, mockExtract } from '../utils/mockExtract';
+import { extractDocumentViaApi, hasBackendApi } from '../api/client';
 import Stepper from '../components/Stepper';
 import ScanDropZone from '../components/upload/ScanDropZone';
 import ReviewScreen from '../components/upload/ReviewScreen';
@@ -83,16 +84,62 @@ export default function UploadPage() {
     Boolean(activeState.fileName) ||
     Object.values(activeState.fields || {}).some((v) => String(v || '').trim() !== '');
 
-  const runExtraction = async (file, previewUrl = '') => {
+  const readFileAsBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('FILE_READ_ERROR'));
+      reader.readAsDataURL(file);
+    });
+
+  const runExtraction = async (file, previewUrl = '', { isSample = false } = {}) => {
     setScanError('');
     setIsScanning(true);
 
     try {
-      const result = await mockExtract(section.id, activeDoc, file, { fast: reduceMotion });
+      let result = null;
+      let base64Data = '';
+      let mimeType = file.type || 'image/jpeg';
+
+      if (!isSample && hasBackendApi()) {
+        try {
+          base64Data = await readFileAsBase64(file);
+          result = await extractDocumentViaApi({
+            section: section.id,
+            documentId: activeDoc.id,
+            fileName: file.name,
+            mimeType,
+            base64Data,
+            manualFields: activeState.fields || {},
+          });
+        } catch {
+          // Fall back cleanly to local mockExtract if backend is offline
+          result = null;
+        }
+      }
+
+      if (!result) {
+        result = await mockExtract(section.id, activeDoc, file, { fast: reduceMotion });
+      }
+
       if (!result.ok) {
-        setScanError(result.error);
+        setScanError(result.error || result.message || 'Could not read document clearly.');
+        setDocStates((prev) => ({
+          ...prev,
+          [activeDoc.id]: {
+            ...(prev[activeDoc.id] || { fields: {}, lowConfidenceFields: {} }),
+            fileName: file.name,
+            previewUrl,
+            manualOpen: true,
+          },
+        }));
         setIsScanning(false);
         return;
+      }
+
+      const maskedOut = {};
+      for (const [k, v] of Object.entries(result.fields || {})) {
+        maskedOut[k] = /aadhaar/i.test(k) ? maskAadhaarToLast4(v) : v;
       }
 
       setDocStates((prev) => ({
@@ -100,7 +147,9 @@ export default function UploadPage() {
         [activeDoc.id]: {
           fileName: file.name,
           previewUrl,
-          fields: result.fields,
+          mimeType,
+          base64Data: isSample ? '' : base64Data,
+          fields: maskedOut,
           lowConfidenceFields: result.lowConfidenceFields || {},
           manualOpen: true,
           skipped: false,
@@ -117,7 +166,7 @@ export default function UploadPage() {
 
   const handleSamplePhoto = () => {
     const sampleFile = new File(['sample'], `${activeDoc.id}-sample.jpg`, { type: 'image/jpeg' });
-    runExtraction(sampleFile, '');
+    runExtraction(sampleFile, '', { isSample: true });
   };
 
   const handleFieldChange = (fieldKey, rawValue, isMasked) => {

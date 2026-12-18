@@ -17,6 +17,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { getSectionById } from '../data/mockSections';
 import { buildAgentScenario } from '../utils/mockAgentRun';
+import { normalizeReportData } from '../utils/reportNormalizer';
+import { hasBackendApi, stopAgentRun, streamAgentRun } from '../api/client';
 import Stepper from '../components/Stepper';
 
 export default function AgentRunPage() {
@@ -26,42 +28,148 @@ export default function AgentRunPage() {
   const { t, language, reduceMotion, cacheTransientReport } = useApp();
 
   const section = getSectionById(sectionParam) || getSectionById('pf');
-  const scenario = useMemo(
-    () => buildAgentScenario(section.id, location.state?.docStates, language),
-    [section.id, location.state?.docStates, language]
+  const docStates = location.state?.docStates;
+  const optInSaveFields = Boolean(location.state?.optInSaveFields);
+
+  const fallbackScenario = useMemo(
+    () => buildAgentScenario(section.id, docStates, language),
+    [section.id, docStates, language]
   );
 
-  // Sequential trace state: steps appear one by one
+  // Live SSE state (switches to fallback seamlessly if backend is not reachable)
+  const [runMode, setRunMode] = useState(() => (hasBackendApi() ? 'live' : 'fallback'));
+  const [livePlan, setLivePlan] = useState(null);
+  const [liveSteps, setLiveSteps] = useState([]);
+  const [liveReport, setLiveReport] = useState(null);
+  const [liveAuditLog, setLiveAuditLog] = useState([]);
+  const [liveFinished, setLiveFinished] = useState(false);
+
+  // Fallback sequential trace state
   const [stepStatuses, setStepStatuses] = useState(['running']);
   const [selectedStepIdx, setSelectedStepIdx] = useState(0);
   const [isStopped, setIsStopped] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
+
   const timerRef = useRef(null);
+  const abortRef = useRef(null);
+  const runIdRef = useRef(null);
 
-  const totalSteps = scenario.traceSteps.length;
-  const isFinished =
+  const totalFallbackSteps = fallbackScenario.traceSteps.length;
+  const isFallbackFinished =
     !isStopped &&
-    stepStatuses.length === totalSteps &&
-    (stepStatuses[totalSteps - 1] === 'done' || stepStatuses[totalSteps - 1] === 'failed');
+    stepStatuses.length === totalFallbackSteps &&
+    (stepStatuses[totalFallbackSteps - 1] === 'done' ||
+      stepStatuses[totalFallbackSteps - 1] === 'failed');
 
-  // Reset when scenario changes
+  const isFinished = runMode === 'live' ? !isStopped && liveFinished : isFallbackFinished;
+
+  // Live SSE execution effect
   useEffect(() => {
-    setStepStatuses(['running']);
-    setSelectedStepIdx(0);
+    if (runMode !== 'live') return undefined;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    runIdRef.current = null;
     setIsStopped(false);
-  }, [scenario]);
+    setLiveFinished(false);
+    setLiveSteps([]);
+    setLiveReport(null);
+    setLivePlan(null);
+    setSelectedStepIdx(0);
 
-  // Sequential step runner (supports Stop and Resume from current step)
+    streamAgentRun({
+      section: section.id,
+      language,
+      optInSave: optInSaveFields,
+      documents: docStates || {},
+      signal: controller.signal,
+      onEvent: ({ event, data }) => {
+        if (event === 'run_started') {
+          runIdRef.current = data.runId;
+        } else if (event === 'plan') {
+          setLivePlan(data);
+        } else if (event === 'trace_step') {
+          setLiveSteps((prev) => {
+            const existingIdx = prev.findIndex(
+              (s) => s.tool === data.tool && s.stepIndex === data.stepIndex
+            );
+            const matchingFallback =
+              fallbackScenario.traceSteps.find((fs) => fs.tool === data.tool) ||
+              fallbackScenario.traceSteps[0];
+
+            const nextStep = {
+              id: `${data.tool}-${data.stepIndex}`,
+              tool: data.tool,
+              status: data.status,
+              title: matchingFallback?.title || data.tool,
+              inputSummary: data.inputSummary || matchingFallback?.inputSummary || '',
+              observation: data.observation || '',
+              docTitle: matchingFallback?.docTitle || section.titleKey,
+              previewUrl: matchingFallback?.previewUrl || '',
+              docFields: matchingFallback?.docFields || [
+                { key: 'tool', label: data.tool, value: data.observation || data.inputSummary || 'Checking...' },
+              ],
+              highlightFieldKey: matchingFallback?.highlightFieldKey || 'tool',
+              highlightStatus:
+                data.status === 'failed'
+                  ? 'problem'
+                  : data.status === 'done'
+                  ? matchingFallback?.highlightStatus || 'ok'
+                  : 'scanning',
+            };
+
+            if (existingIdx !== -1) {
+              const copy = [...prev];
+              copy[existingIdx] = {
+                ...copy[existingIdx],
+                ...nextStep,
+                inputSummary: nextStep.inputSummary || copy[existingIdx].inputSummary,
+              };
+              setSelectedStepIdx(existingIdx);
+              return copy;
+            }
+            setSelectedStepIdx(prev.length);
+            return [...prev, nextStep];
+          });
+        } else if (event === 'report') {
+          setLiveAuditLog(data.auditLog || []);
+          const normalized = normalizeReportData({
+            ...(data.report || {}),
+            auditLog: data.auditLog || [],
+          });
+          setLiveReport(normalized);
+        } else if (event === 'done') {
+          if (data.status === 'stopped') {
+            setIsStopped(true);
+          } else {
+            setLiveFinished(true);
+          }
+        }
+      },
+    }).catch((err) => {
+      if (controller.signal.aborted || err?.name === 'AbortError') return;
+      // Switch cleanly to offline fallback trace when backend isn't reachable
+      setRunMode('fallback');
+      setStepStatuses(['running']);
+      setSelectedStepIdx(0);
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [runMode, section.id, language, optInSaveFields, docStates, resumeTick, fallbackScenario]);
+
+  // Fallback sequential step runner (when offline / after fallback switch)
   useEffect(() => {
-    if (isStopped || isFinished) return undefined;
+    if (runMode !== 'fallback' || isStopped || isFallbackFinished) return undefined;
 
     const currentIdx = stepStatuses.length - 1;
     const currentStatus = stepStatuses[currentIdx];
-    const currentDef = scenario.traceSteps[currentIdx];
+    const currentDef = fallbackScenario.traceSteps[currentIdx];
     if (!currentDef) return undefined;
 
-    const stepDelay = reduceMotion ? 350 : 1200;
-    const pendingDelay = reduceMotion ? 120 : 280;
+    const stepDelay = reduceMotion ? 350 : 1150;
+    const pendingDelay = reduceMotion ? 120 : 250;
 
     if (currentStatus === 'pending') {
       timerRef.current = setTimeout(() => {
@@ -72,12 +180,12 @@ export default function AgentRunPage() {
         const nextResolved = currentDef.finalStatus || 'done';
         setStepStatuses((prev) => {
           const updated = prev.map((s, i) => (i === currentIdx ? nextResolved : s));
-          if (currentIdx + 1 < totalSteps) {
+          if (currentIdx + 1 < totalFallbackSteps) {
             updated.push('pending');
           }
           return updated;
         });
-        if (currentIdx + 1 < totalSteps) {
+        if (currentIdx + 1 < totalFallbackSteps) {
           setSelectedStepIdx(currentIdx + 1);
         }
       }, stepDelay);
@@ -86,11 +194,30 @@ export default function AgentRunPage() {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [stepStatuses, isStopped, isFinished, resumeTick, scenario.traceSteps, totalSteps, reduceMotion]);
+  }, [
+    runMode,
+    stepStatuses,
+    isStopped,
+    isFallbackFinished,
+    fallbackScenario.traceSteps,
+    totalFallbackSteps,
+    reduceMotion,
+  ]);
 
   const handleStop = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
     setIsStopped(true);
+    if (runMode === 'live') {
+      abortRef.current?.abort();
+      if (runIdRef.current) {
+        stopAgentRun(runIdRef.current).catch(() => {});
+      }
+      setLiveSteps((prev) =>
+        prev.map((s, idx) => (idx === prev.length - 1 ? { ...s, status: 'stopped' } : s))
+      );
+      return;
+    }
+
+    if (timerRef.current) clearTimeout(timerRef.current);
     setStepStatuses((prev) =>
       prev.map((s, idx) => (idx === prev.length - 1 ? 'stopped' : s))
     );
@@ -98,6 +225,10 @@ export default function AgentRunPage() {
 
   const handleResume = () => {
     setIsStopped(false);
+    if (runMode === 'live') {
+      setResumeTick((n) => n + 1);
+      return;
+    }
     setStepStatuses((prev) =>
       prev.map((s, idx) => (idx === prev.length - 1 && s === 'stopped' ? 'running' : s))
     );
@@ -105,10 +236,20 @@ export default function AgentRunPage() {
   };
 
   const handleOpenReport = () => {
+    if (runMode === 'live' && liveReport) {
+      const finalReport = {
+        ...liveReport,
+        auditLog: liveAuditLog,
+      };
+      cacheTransientReport?.(finalReport);
+      navigate(`/report/${finalReport.id}`, { state: { report: finalReport } });
+      return;
+    }
+
     const finalReport = {
-      ...scenario.report,
+      ...fallbackScenario.report,
       auditLog: [
-        ...scenario.report.auditLog,
+        ...fallbackScenario.report.auditLog,
         {
           time: 'Done',
           action: 'Automated check finished; opened report',
@@ -117,14 +258,27 @@ export default function AgentRunPage() {
         },
       ],
     };
-    if (cacheTransientReport) {
-      cacheTransientReport(finalReport);
-    }
+    cacheTransientReport?.(finalReport);
     navigate(`/report/${finalReport.id}`, { state: { report: finalReport } });
   };
 
-  const previewStep = scenario.traceSteps[selectedStepIdx] || scenario.traceSteps[0];
-  const previewStatus = stepStatuses[selectedStepIdx] || 'pending';
+  const activeGoal = (runMode === 'live' && livePlan?.goal) || fallbackScenario.goal;
+  const activePlanSteps = (runMode === 'live' && livePlan?.steps) || fallbackScenario.plan;
+
+  const displayedSteps =
+    runMode === 'live'
+      ? liveSteps
+      : fallbackScenario.traceSteps.slice(0, stepStatuses.length).map((step, idx) => ({
+          ...step,
+          status: stepStatuses[idx] || 'pending',
+        }));
+
+  const previewStep =
+    displayedSteps[selectedStepIdx] ||
+    displayedSteps[displayedSteps.length - 1] ||
+    fallbackScenario.traceSteps[0];
+
+  const previewStatus = previewStep?.status || 'pending';
   const effectiveHighlight =
     previewStatus === 'running' || previewStatus === 'pending'
       ? 'scanning'
@@ -143,7 +297,6 @@ export default function AgentRunPage() {
   return (
     <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[82vh] py-6 focus:outline-none sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Top Bar with Back Link & Visible Stop Button */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={`/upload/${section.slug}`}
@@ -173,7 +326,6 @@ export default function AgentRunPage() {
 
         <Stepper currentStep={3} />
 
-        {/* Stopped Banner with Resume & Back to documents */}
         {isStopped && (
           <div
             role="status"
@@ -200,9 +352,8 @@ export default function AgentRunPage() {
           </div>
         )}
 
-        {/* Two Columns on Desktop, Stacked on Mobile */}
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
-          {/* Left Column: PLAN (numbered) + Live TRACE Timeline */}
+          {/* Left Column */}
           <div className="space-y-5 lg:col-span-7">
             <section className="rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-5 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)] sm:p-6">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--rs-saffron-ink)]">
@@ -210,7 +361,7 @@ export default function AgentRunPage() {
                 <span>{t('agentGoalLabel')}</span>
               </div>
               <h1 className="font-serif-display mt-2 text-2xl font-semibold text-[var(--rs-ink)]">
-                {scenario.goal}
+                {activeGoal}
               </h1>
 
               <div className="mt-5 border-t border-[var(--rs-cream-border)] pt-4">
@@ -218,7 +369,7 @@ export default function AgentRunPage() {
                   {t('agentPlanHeading')}
                 </h2>
                 <ol className="mt-2.5 space-y-2 text-sm text-[var(--rs-ink)]">
-                  {scenario.plan.map((item, idx) => (
+                  {activePlanSteps.map((item, idx) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--rs-radius-pill)] bg-[var(--rs-cream)] text-xs font-bold text-[var(--rs-ink)]">
                         {idx + 1}
@@ -243,14 +394,21 @@ export default function AgentRunPage() {
                   {t('agentTraceHeading')}
                 </h2>
                 <span className="text-xs font-bold text-[var(--rs-text-on-cream-muted)]">
-                  {stepStatuses.length} / {totalSteps}
+                  {displayedSteps.length} / {runMode === 'live' ? Math.max(displayedSteps.length, 4) : totalFallbackSteps}
                 </span>
               </div>
 
+              {displayedSteps.length === 0 && !isStopped && (
+                <div className="mt-4 flex items-center gap-3 rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] p-4 text-sm font-semibold text-[var(--rs-ink)]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--rs-saffron-ink)]" aria-hidden="true" />
+                  <span>{t('agentCheckingFallback')}</span>
+                </div>
+              )}
+
               <ol className="mt-4 space-y-3" aria-live="polite">
                 <AnimatePresence initial={false}>
-                  {scenario.traceSteps.slice(0, stepStatuses.length).map((step, idx) => {
-                    const status = stepStatuses[idx] || 'pending';
+                  {displayedSteps.map((step, idx) => {
+                    const status = step.status || 'pending';
                     const isSelected = idx === selectedStepIdx;
 
                     return (
@@ -334,11 +492,13 @@ export default function AgentRunPage() {
                               <h3 className="mt-1.5 text-base font-bold text-[var(--rs-ink)]">
                                 {step.title}
                               </h3>
-                              <p className="mt-0.5 text-xs font-medium text-[var(--rs-text-on-cream-muted)]">
-                                {t('agentInputLabel')}: {step.inputSummary}
-                              </p>
+                              {step.inputSummary && (
+                                <p className="mt-0.5 text-xs font-medium text-[var(--rs-text-on-cream-muted)]">
+                                  {t('agentInputLabel')}: {step.inputSummary}
+                                </p>
+                              )}
 
-                              {(status === 'done' || status === 'failed') && (
+                              {(status === 'done' || status === 'failed') && step.observation && (
                                 <p
                                   className={`mt-2 rounded-[var(--rs-radius-sm)] px-3 py-2 text-sm font-medium ${
                                     status === 'failed'
@@ -358,7 +518,6 @@ export default function AgentRunPage() {
                 </AnimatePresence>
               </ol>
 
-              {/* Finished CTA: "View my report" */}
               {isFinished && (
                 <div className="mt-6 flex justify-end border-t border-[var(--rs-cream-border)] pt-5">
                   <button
@@ -398,7 +557,6 @@ export default function AgentRunPage() {
                 </div>
               )}
 
-              {/* Document Fields Card with Checked Field Highlighted */}
               <motion.div
                 key={`${previewStep.id}-${effectiveHighlight}`}
                 initial={reduceMotion ? false : { opacity: 0.8, y: 4 }}
@@ -477,7 +635,6 @@ export default function AgentRunPage() {
                   : t('agentCheckingFallback')}
               </p>
 
-              {/* Sticky Preview Action Footer: Stop / Resume+Back / View my report */}
               <div className="mt-5 border-t border-[var(--rs-glass-border)] pt-4">
                 {!isFinished && !isStopped ? (
                   <button

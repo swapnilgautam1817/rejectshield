@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -16,24 +16,64 @@ import {
   RotateCcw,
   ChevronDown,
   ClipboardList,
+  Loader2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { normalizeReportData } from '../utils/reportNormalizer';
+import { approveAgentAction, fetchReportById, hasBackendApi } from '../api/client';
 import Stepper from '../components/Stepper';
 
 export default function ReportPage() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { t, reduceMotion, getReportById, saveReportLocally } = useApp();
+  const { t, language, account, reduceMotion, getReportById, saveReportLocally } = useApp();
 
-  const report = location.state?.report || getReportById(id);
+  const initialReport = useMemo(() => {
+    const raw = location.state?.report || getReportById(id);
+    return normalizeReportData(raw);
+  }, [location.state?.report, getReportById, id]);
+
+  const [report, setReport] = useState(initialReport);
+  const [loadingRemote, setLoadingRemote] = useState(false);
 
   const [filter, setFilter] = useState('all'); // 'all' | 'problem' | 'confirm' | 'ok'
   const [letterDecision, setLetterDecision] = useState('pending'); // 'pending' | 'approved' | 'rejected'
   const [saveDecision, setSaveDecision] = useState('pending'); // 'pending' | 'approved' | 'rejected'
+  const [busyTool, setBusyTool] = useState(null); // null | 'draft_letter' | 'save_report'
+  const [draftLetterText, setDraftLetterText] = useState(() => initialReport?.draftLetterBody || '');
   const [copiedLetter, setCopiedLetter] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
-  const [auditEntries, setAuditEntries] = useState(() => report?.auditLog || []);
+  const [auditEntries, setAuditEntries] = useState(() => initialReport?.auditLog || []);
+
+  useEffect(() => {
+    setReport(initialReport);
+    setDraftLetterText(initialReport?.draftLetterBody || '');
+    setAuditEntries(initialReport?.auditLog || []);
+  }, [initialReport]);
+
+  useEffect(() => {
+    if (initialReport || !id || id.startsWith('sample-') || !hasBackendApi() || account.mode !== 'member') {
+      return undefined;
+    }
+    let cancelled = false;
+    setLoadingRemote(true);
+    fetchReportById(id)
+      .then((remote) => {
+        if (!cancelled && remote) {
+          const norm = normalizeReportData(remote);
+          setReport(norm);
+          setDraftLetterText(norm?.draftLetterBody || '');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingRemote(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, initialReport, account.mode]);
 
   const counts = useMemo(() => {
     const list = report?.checks || [];
@@ -42,6 +82,19 @@ export default function ReportPage() {
     const confirm = list.filter((c) => c.status === 'confirm').length;
     return { total: list.length, ok, problem, confirm };
   }, [report?.checks]);
+
+  if (loadingRemote) {
+    return (
+      <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[75vh] py-12 focus:outline-none">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <div className="flex flex-col items-center justify-center rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-10 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)]">
+            <Loader2 className="h-8 w-8 animate-spin text-[var(--rs-saffron-ink)]" aria-hidden="true" />
+            <p className="mt-3 text-base font-semibold">{t('agentCheckingFallback')}</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!report) {
     return (
@@ -83,54 +136,147 @@ export default function ReportPage() {
   );
 
   const appendAudit = (action, risk, status) => {
-    setAuditEntries((prev) => [
-      ...prev,
-      {
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        action,
-        risk,
-        status,
-      },
-    ]);
+    const entry = {
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      action,
+      risk,
+      status,
+    };
+    setAuditEntries((prev) => [...prev, entry]);
+    return entry;
   };
 
-  const handleApproveLetter = () => {
-    setLetterDecision('approved');
-    appendAudit('User approved draft_letter (generated letter)', 'medium', 'approved');
+  const handleApproveLetter = async () => {
+    setBusyTool('draft_letter');
+    const issues = (report.checks || [])
+      .filter((c) => c.status !== 'ok')
+      .map((c) => c.title)
+      .slice(0, 2)
+      .join('; ');
+
+    const recipientRole =
+      report.sectionId === 'odisha-scholarship'
+        ? 'Scholarship Nodal Officer'
+        : report.sectionId === 'education-loan'
+        ? 'Branch Manager'
+        : 'HR / Payroll Team';
+
+    try {
+      if (hasBackendApi()) {
+        const res = await approveAgentAction({
+          checkId: report.checkId || null,
+          tool: 'draft_letter',
+          decision: 'approved',
+          payload: {
+            section: report.sectionId,
+            recipientRole,
+            applicantName: account.email || 'Applicant',
+            issueSummary: issues || 'document verification',
+            language,
+          },
+        });
+        if (res?.result?.body) {
+          setDraftLetterText(res.result.body);
+        }
+      }
+    } catch {
+      // Fallback to local draft text
+    } finally {
+      setBusyTool(null);
+      setLetterDecision('approved');
+      appendAudit('User approved draft_letter (generated letter)', 'medium', 'approved');
+    }
   };
 
-  const handleRejectLetter = () => {
-    setLetterDecision('rejected');
-    appendAudit('User rejected draft_letter', 'medium', 'rejected');
+  const handleRejectLetter = async () => {
+    setBusyTool('draft_letter');
+    try {
+      if (hasBackendApi()) {
+        await approveAgentAction({
+          checkId: report.checkId || null,
+          tool: 'draft_letter',
+          decision: 'rejected',
+          payload: {},
+        });
+      }
+    } catch {
+      // ignore offline
+    } finally {
+      setBusyTool(null);
+      setLetterDecision('rejected');
+      appendAudit('User rejected draft_letter', 'medium', 'rejected');
+    }
   };
 
-  const handleApproveSave = () => {
-    const nextAudit = [
-      ...auditEntries,
-      {
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        action: 'User approved save_report (masked fields saved to history)',
-        risk: 'medium',
-        status: 'approved',
-      },
-    ];
-    setAuditEntries(nextAudit);
-    setSaveDecision('approved');
-    saveReportLocally({
-      ...report,
-      auditLog: nextAudit,
-    });
+  const handleApproveSave = async () => {
+    setBusyTool('save_report');
+    let savedReportId = report.id;
+
+    try {
+      if (hasBackendApi()) {
+        const res = await approveAgentAction({
+          checkId: report.checkId || null,
+          tool: 'save_report',
+          decision: 'approved',
+          payload: {
+            section: report.sectionId,
+            language,
+            summary: report.summary || {
+              ok: counts.ok,
+              problem: counts.problem,
+              needsConfirmation: counts.confirm,
+            },
+            results: report.rawResults || report.checks,
+            fixPlan: report.rawFixPlan || report.fixPlan,
+            maskedFields: {},
+          },
+        });
+        if (res?.result?.reportId) {
+          savedReportId = res.result.reportId;
+        }
+      }
+    } catch {
+      // Fall back to local persistence
+    } finally {
+      const nextEntry = appendAudit(
+        'User approved save_report (masked fields saved to history)',
+        'medium',
+        'approved'
+      );
+      saveReportLocally({
+        ...report,
+        id: savedReportId,
+        auditLog: [...auditEntries, nextEntry],
+      });
+      setSaveDecision('approved');
+      setBusyTool(null);
+    }
   };
 
-  const handleRejectSave = () => {
-    setSaveDecision('rejected');
-    appendAudit('User rejected save_report (nothing saved)', 'medium', 'rejected');
+  const handleRejectSave = async () => {
+    setBusyTool('save_report');
+    try {
+      if (hasBackendApi()) {
+        await approveAgentAction({
+          checkId: report.checkId || null,
+          tool: 'save_report',
+          decision: 'rejected',
+          payload: {},
+        });
+      }
+    } catch {
+      // ignore offline
+    } finally {
+      setBusyTool(null);
+      setSaveDecision('rejected');
+      appendAudit('User rejected save_report (nothing saved)', 'medium', 'rejected');
+    }
   };
 
   const handleCopyLetter = async () => {
-    if (!report.draftLetterBody) return;
+    if (!draftLetterText) return;
     try {
-      await navigator.clipboard.writeText(report.draftLetterBody);
+      await navigator.clipboard.writeText(draftLetterText);
       setCopiedLetter(true);
       setTimeout(() => setCopiedLetter(false), 2000);
     } catch {
@@ -141,7 +287,6 @@ export default function ReportPage() {
   return (
     <main id="main-content" tabIndex={-1} className="rs-cream-section min-h-[82vh] py-6 focus:outline-none sm:py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        {/* Top Bar */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
@@ -207,7 +352,6 @@ export default function ReportPage() {
               </div>
             </div>
 
-            {/* Animated Readiness Ring */}
             <div className="flex shrink-0 flex-col items-center rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] px-6 py-4">
               <div className="relative flex h-28 w-28 items-center justify-center">
                 <svg className="h-28 w-28 -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
@@ -249,7 +393,6 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* Filter Tabs */}
           <div
             role="tablist"
             aria-label="Filter report items"
@@ -281,7 +424,6 @@ export default function ReportPage() {
             })}
           </div>
 
-          {/* Check Cards: Red Problem, Amber Needs Confirmation, Green OK */}
           <div className="mt-5 space-y-3">
             {filteredChecks.map((item, idx) => {
               const isOk = item.status === 'ok';
@@ -293,7 +435,7 @@ export default function ReportPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
                     duration: reduceMotion ? 0 : 0.25,
-                    delay: reduceMotion ? 0 : idx * 0.05,
+                    delay: reduceMotion ? 0 : idx * 0.04,
                   }}
                   className={`rounded-[var(--rs-radius-md)] border p-5 ${
                     isOk
@@ -346,15 +488,14 @@ export default function ReportPage() {
             })}
           </div>
 
-          {/* Ordered Fix Plan */}
           <div className="mt-8 rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] p-6">
             <h2 className="font-serif-display text-2xl font-semibold text-[var(--rs-ink)]">
               {t('reportFixPlanHeading')}
             </h2>
             <ol className="mt-4 space-y-3">
-              {report.fixPlan.map((step, index) => (
+              {(report.fixPlan || []).map((step, index) => (
                 <li
-                  key={step}
+                  key={`${step}-${index}`}
                   className="flex items-start gap-3 rounded-[var(--rs-radius-sm)] bg-[var(--rs-white)] p-3.5 text-base font-medium text-[var(--rs-ink)]"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--rs-radius-pill)] bg-[var(--rs-ink)] text-xs font-bold text-[var(--rs-white)]">
@@ -367,7 +508,7 @@ export default function ReportPage() {
           </div>
         </section>
 
-        {/* Medium-Risk Approval Cards (Nothing runs until Approve is tapped) */}
+        {/* Medium-Risk Approval Cards */}
         <section
           aria-labelledby="approvals-heading"
           className="mt-6 rounded-[var(--rs-radius-lg)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-6 text-[var(--rs-ink)] shadow-[var(--rs-shadow-card)] sm:p-8"
@@ -390,12 +531,10 @@ export default function ReportPage() {
             {/* Approval Card 1: draft_letter */}
             <article className="flex flex-col justify-between rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border-strong)] bg-[var(--rs-cream-soft)] p-5">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--rs-amber-ink)]">
-                    <FileText className="h-4 w-4" aria-hidden="true" />
-                    <span>Medium risk • draft_letter</span>
-                  </span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--rs-amber-ink)]">
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  <span>Medium risk • draft_letter</span>
+                </span>
                 <h3 className="mt-2 text-lg font-bold text-[var(--rs-ink)]">
                   {report.draftLetterTitle || 'Draft a correction request letter'}
                 </h3>
@@ -408,16 +547,22 @@ export default function ReportPage() {
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <button
                     type="button"
+                    disabled={busyTool === 'draft_letter'}
                     onClick={handleApproveLetter}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer disabled:opacity-60"
                   >
-                    <Check className="h-4 w-4" aria-hidden="true" />
+                    {busyTool === 'draft_letter' ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    )}
                     <span>{t('reportApproveBtn')}</span>
                   </button>
                   <button
                     type="button"
+                    disabled={busyTool === 'draft_letter'}
                     onClick={handleRejectLetter}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] border border-[var(--rs-danger)] bg-[var(--rs-white)] px-4 py-2 text-sm font-bold text-[var(--rs-danger-ink)] hover:bg-[var(--rs-danger-soft)] cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] border border-[var(--rs-danger)] bg-[var(--rs-white)] px-4 py-2 text-sm font-bold text-[var(--rs-danger-ink)] hover:bg-[var(--rs-danger-soft)] cursor-pointer disabled:opacity-60"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     <span>{t('reportRejectBtn')}</span>
@@ -430,7 +575,7 @@ export default function ReportPage() {
                     <span>{t('reportApprovedLabel')}</span>
                   </span>
                   <pre className="whitespace-pre-wrap rounded-[var(--rs-radius-sm)] border border-[var(--rs-cream-border)] bg-[var(--rs-white)] p-3.5 font-sans text-sm leading-relaxed text-[var(--rs-ink)]">
-                    {report.draftLetterBody}
+                    {draftLetterText}
                   </pre>
                   <button
                     type="button"
@@ -457,12 +602,10 @@ export default function ReportPage() {
             {/* Approval Card 2: save_report */}
             <article className="flex flex-col justify-between rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border-strong)] bg-[var(--rs-cream-soft)] p-5">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--rs-amber-ink)]">
-                    <Save className="h-4 w-4" aria-hidden="true" />
-                    <span>Medium risk • save_report</span>
-                  </span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--rs-amber-ink)]">
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <span>Medium risk • save_report</span>
+                </span>
                 <h3 className="mt-2 text-lg font-bold text-[var(--rs-ink)]">
                   {t('reportSaveTitle')}
                 </h3>
@@ -475,16 +618,22 @@ export default function ReportPage() {
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <button
                     type="button"
+                    disabled={busyTool === 'save_report'}
                     onClick={handleApproveSave}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] bg-[var(--rs-success-btn)] px-4 py-2 text-sm font-bold text-[var(--rs-white)] hover:opacity-95 cursor-pointer disabled:opacity-60"
                   >
-                    <Check className="h-4 w-4" aria-hidden="true" />
+                    {busyTool === 'save_report' ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    )}
                     <span>{t('reportApproveBtn')}</span>
                   </button>
                   <button
                     type="button"
+                    disabled={busyTool === 'save_report'}
                     onClick={handleRejectSave}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] border border-[var(--rs-danger)] bg-[var(--rs-white)] px-4 py-2 text-sm font-bold text-[var(--rs-danger-ink)] hover:bg-[var(--rs-danger-soft)] cursor-pointer"
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[var(--rs-radius-pill)] border border-[var(--rs-danger)] bg-[var(--rs-white)] px-4 py-2 text-sm font-bold text-[var(--rs-danger-ink)] hover:bg-[var(--rs-danger-soft)] cursor-pointer disabled:opacity-60"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     <span>{t('reportRejectBtn')}</span>
@@ -544,15 +693,17 @@ export default function ReportPage() {
               <ul className="space-y-2 text-sm">
                 {auditEntries.map((entry, idx) => (
                   <li
-                    key={`${entry.time}-${idx}`}
+                    key={`${entry.action}-${idx}`}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--rs-radius-sm)] bg-[var(--rs-cream-soft)] px-3.5 py-2.5"
                   >
                     <span>
-                      <span className="font-bold text-[var(--rs-ink)]">{entry.time}: </span>
+                      {entry.time && (
+                        <span className="font-bold text-[var(--rs-ink)]">{entry.time}: </span>
+                      )}
                       <span className="text-[var(--rs-text-on-cream-muted)]">{entry.action}</span>
                     </span>
                     <span className="rounded-[var(--rs-radius-pill)] bg-[var(--rs-white)] px-2.5 py-0.5 text-xs font-bold uppercase text-[var(--rs-ink)]">
-                      {entry.risk} • {entry.status}
+                      {entry.risk || entry.riskLevel || 'low'} • {entry.status || entry.decision || 'done'}
                     </span>
                   </li>
                 ))}
@@ -561,7 +712,6 @@ export default function ReportPage() {
           )}
         </section>
 
-        {/* Mandatory Disclaimer */}
         <div className="mt-6 flex items-start gap-2.5 rounded-[var(--rs-radius-md)] border border-[var(--rs-cream-border)] bg-[var(--rs-cream-soft)] p-4 text-sm text-[var(--rs-text-on-cream-muted)]">
           <AlertTriangle
             className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rs-amber-ink)]"

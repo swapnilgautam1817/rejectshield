@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { TRANSLATIONS } from '../data/translations';
 import { buildSampleReport } from '../data/mockSections';
-import { TOKEN_STORAGE_KEY } from '../api/client';
+import { fetchCurrentUser, TOKEN_STORAGE_KEY } from '../api/client';
 
 const AppContext = createContext(null);
 
@@ -90,6 +90,38 @@ export function AppProvider({ children }) {
     setAccount({ mode: 'guest', email: null });
   };
 
+  const continueAsGuest = () => {
+    signOut();
+    setAuthModalOpen(false);
+  };
+
+  // Validate stored JWT against /auth/me on mount when VITE_API_URL is set
+  useEffect(() => {
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    if (!token) return undefined;
+    let cancelled = false;
+    fetchCurrentUser()
+      .then((data) => {
+        if (!cancelled && data?.user) {
+          const nextAccount = {
+            mode: 'member',
+            email: data.user.email,
+            isDemo: Boolean(data.user.isDemo),
+          };
+          setAccount(nextAccount);
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextAccount));
+        }
+      })
+      .catch((err) => {
+        if (!cancelled && err?.response?.status === 401) {
+          signOut();
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const dismissTour = () => {
     setTourOpen(false);
     localStorage.setItem(TOUR_STORAGE_KEY, 'true');
@@ -166,6 +198,7 @@ export function AppProvider({ children }) {
         account,
         completeAuthSession,
         signOut,
+        continueAsGuest,
         authModalOpen,
         setAuthModalOpen,
         helpOpen,
