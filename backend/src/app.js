@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { createAuthRouter } from './routes/auth.js';
 import { createApiRouter } from './routes/api.js';
+import { createAgentRouter } from './routes/agent.js';
 
 function resolveAllowedOrigins() {
   const raw = process.env.CLIENT_ORIGIN || process.env.FRONTEND_URL || '';
@@ -14,7 +15,7 @@ function resolveAllowedOrigins() {
     .filter(Boolean);
 }
 
-export function createApp(store) {
+export function createApp(store, { agentModel } = {}) {
   const app = express();
   const allowedOrigins = resolveAllowedOrigins();
 
@@ -32,7 +33,7 @@ export function createApp(store) {
     })
   );
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '12mb' }));
 
   app.get('/health', (_req, res) => {
     res.json({
@@ -44,6 +45,7 @@ export function createApp(store) {
   });
 
   app.use('/auth', createAuthRouter(store));
+  app.use('/api/agent', createAgentRouter(store, { model: agentModel }));
   app.use('/api', createApiRouter(store));
 
   app.use((err, _req, res, _next) => {
